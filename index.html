@@ -311,9 +311,69 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
    const waveMat=std(0x9be6e8,{transparent:true,opacity:.72,emissive:0x1d6878,emissiveIntensity:.25});
    for(let i=0;i<10;i++){const wave=new T.Group();box(wave,5,.025,.16,waveMat,0,0,0);wave.position.set(34+i*2.2,-.015,8-i*20);move(wave)}
   }else if(currentWorld===2){
+   // A denser drivable downtown: blocks, sidewalks, storefronts and named businesses.
    const cyan=std(0x20dfff,{emissive:0x00bfff,emissiveIntensity:1.5,roughness:.3});
    const pink=std(0xff39c8,{emissive:0xff00a8,emissiveIntensity:1.35,roughness:.3});
    const lamp=std(0x9beeff,{emissive:0x54dfff,emissiveIntensity:2});
+   const sidewalk=std(0x8a929d),glass=std(0x83c6df,{metalness:.35,roughness:.18,transparent:true,opacity:.78});
+   const signTex=(label,color)=>{
+    const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');
+    g.fillStyle='#101b2c';g.fillRect(0,0,512,128);g.fillStyle=color;g.fillRect(0,112,512,16);
+    g.font='bold 54px Arial';g.textAlign='center';g.fillStyle='#f5fbff';g.fillText(label,256,78);
+    const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:t});
+   };
+   const shops=[
+    ['FTB MARKET','#23c9ff'],['COFFEE LAB','#e8a65b'],['CITY PHARMACY','#5bd39a'],
+    ['TECH STORE','#9c8cff'],['BURGER HOUSE','#ff765f'],['BOOK & MORE','#e7c66c'],
+    ['FASHION','#ed78bd'],['AUTO SERVICE','#63b8e8'],['BAKERY','#e6a45b'],['GAME ZONE','#a98cff'],
+    ['FLOWER SHOP','#e879b4'],['ELECTRO','#65d7d0']
+   ];
+   const frontPanel=(g,side,label,color)=>{
+    const face=new T.Group(),x=side<0?4.03:-4.03,rot=side<0?Math.PI/2:-Math.PI/2;
+    const pane=mesh(face,new T.PlaneGeometry(4.9,2.15),glass,x,2.15,0);pane.rotation.y=rot;
+    const door=mesh(face,new T.PlaneGeometry(.95,2.05),std(0x26394b),x,1.08,side<0?-.1:.1);door.rotation.y=rot;
+    const sign=mesh(face,new T.PlaneGeometry(5.1,.82),signTex(label,color),x,3.75,0);sign.rotation.y=rot;
+    box(face,.16,.16,5.3,std(0xdce5ec),x,3.25,0);
+    g.add(face);
+   };
+   for(let i=0;i<12;i++)for(const side of [-1,1]){
+    const g=new T.Group(),z=12-i*17,idx=(i*2+(side>0?1:0))%shops.length;
+    const base=std([0x34465d,0x46536a,0x51445f,0x3b5964][i%4]);
+    box(g,8,7,9,base,side*13,3.5,0);
+    box(g,8.3,.28,9.3,std(0x202a3b),side*13,7.05,0);
+    frontPanel(g,side,shops[idx][0],shops[idx][1]);
+    for(let floor=0;floor<2;floor++)for(let w=0;w<3;w++){
+     const wx=side*13+(w-1)*2.25;
+     box(g,.08,1.15,.08,std(0x9cc9df,{emissive:0x274c65,emissiveIntensity:.25}),wx,5.2-floor*1.7,4.58);
+    }
+    box(g,5,.18,10,sidewalk,side*13,-.01,0);
+    // shop canopy and lit entrance threshold
+    box(g,5.2,.18,1.15,std(shops[idx][1].replace('#','0x')) ,side*13,3.18,4.85);
+    const awning=std(0x202b3c);
+    box(g,5.1,.12,.5,awning,side*13,2.9,4.95);
+    g.position.z=z;move(g);
+   }
+   // Parallel side streets connect to the main avenue at regular intersections.
+   for(let i=0;i<7;i++){
+    const z=5-i*29,g=new T.Group();
+    box(g,30,.13,7,asphalt,0,-.035,0);
+    for(const side of [-1,1]){
+     box(g,30,.1,.65,sidewalk,0,.02,side*4.0);
+     for(let k=-12;k<=12;k+=3)box(g,1.4,.025,.12,white,k,.06,0);
+    }
+    g.position.z=z;move(g);
+   }
+   // Raised pedestrian crossings and traffic lights at the intersections.
+   for(const z of [-24,-82,-140]){
+    const g=new T.Group();
+    for(let k=-5;k<=5;k++)box(g,1.1,.035,6,std(0xf0f3f7),k*1.35,.09,0);
+    for(const side of [-1,1]){
+     mesh(g,new T.CylinderGeometry(.09,.12,4.8,8),std(0x28313d),side*9,2.4,0);
+     box(g,.45,1.1,.4,std(0x151d2b),side*9,4.6,0);
+     for(let n=0;n<3;n++)mesh(g,new T.SphereGeometry(.12,12,8),std([0xff394e,0xffcf4d,0x40e28c][n],{emissive:[0xff0018,0xff9900,0x00b844][n],emissiveIntensity:1}),side*9,4.95-n*.34,.22);
+    }
+    g.position.z=z;move(g);
+   }
    box(world,.12,.035,220,cyan,-4.45,.045,-80);box(world,.12,.035,220,pink,4.45,.045,-80);
    for(let i=0;i<16;i++)for(const side of [-1,1]){
     const z=10-i*12,g=new T.Group(),x=side*7.2;
