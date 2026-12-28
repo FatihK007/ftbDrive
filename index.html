@@ -250,9 +250,31 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
   const palette=currentWorld===1?[0xd7b47a,0xe6c98d,0x78a9b8,0xf0dfbd,0x9ac3b0]:currentWorld===2?[0x25334e,0x493b69,0x315b70,0x51445c,0x243e55]:[0xd9a066,0xc9605a,0x6f8fb0,0xe5dccb,0x7a9e8e];
   const grass=currentWorld===1?0xd2c18a:currentWorld===2?0x18283b:0x5f8f4e;
   const road=currentWorld===2?0x171c2a:0x343a43;
-  box(world,160,.1,220,std(grass),0,-.14,-80);
-  box(world,10,.1,220,std(road),0,-.08,-80);
-  const white=std(currentWorld===2?0x8cecff:0xf4f1e4),curb=std(0xb9bec4),trunk=std(currentWorld===1?0x80613d:0x6b4a30),leaf=std(currentWorld===1?0x2c8b55:currentWorld===2?0x16a6a6:0x2f6b3c,{flatShading:true,emissive:currentWorld===2?0x063b55:0x000000,emissiveIntensity:currentWorld===2?.45:0});
+  box(world,180,.1,260,std(grass),0,-.14,-100);
+  const asphalt=std(road),white=std(currentWorld===2?0x8cecff:0xf4f1e4),curb=std(0xb9bec4);
+  // Curving main road: several angled sections instead of one endless straight strip.
+  const roadPath=[[-1.5,18,0],[-.8,-8,-.025],[1.2,-34,-.06],[2.4,-62,-.035],[1.4,-91,.025],[-.8,-120,.06],[-1.8,-150,.025],[-.5,-180,-.03]];
+  for(const [x,z,angle] of roadPath){
+   const seg=box(world,10,.16,34,asphalt,x,-.055,z);seg.rotation.y=angle;
+   const l=box(world,.14,.035,34,white,x-4.55,.045,z);l.rotation.y=angle;
+   const r=box(world,.14,.035,34,white,x+4.55,.045,z);r.rotation.y=angle;
+   for(let k=-1;k<=1;k++){
+    const dash=box(world,.16,.035,3.2,white,x,.05,z+k*9);dash.rotation.y=angle;
+   }
+  }
+  // Crossroads and a roundabout create route choices.
+  const cross=box(world,34,.17,9,asphalt,0,-.045,-48);cross.rotation.y=-.04;
+  const cross2=box(world,30,.17,9,asphalt,-1,-.045,-132);cross2.rotation.y=.05;
+  const island=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.2,.32,40),std(currentWorld===1?0x6d9d54:currentWorld===2?0x202b42:0x71945b));island.position.set(1,-.015,-88);world.add(island);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(7.2,.18,8,48),white);ring.rotation.x=Math.PI/2;ring.position.set(1,.12,-88);world.add(ring);
+  // Elevated bridge with sloped approaches and visible support pillars.
+  const bridgeMat=std(currentWorld===2?0x35445f:0x626a73);
+  const bridge=box(world,9,.55,38,bridgeMat,1,3.2,-166);bridge.rotation.x=-.045;
+  for(const z of [-178,-166,-154])for(const x of [-2.7,4.7])box(world,.55,3.1,.55,std(0x777f88),x,1.5,z);
+  for(const z of [-145,-139,-133]){
+   const ramp=box(world,9,.22,10,asphalt,1,1.1+(z+145)*.18,z);ramp.rotation.x=-.13;
+  }
+  const trunk=std(currentWorld===1?0x80613d:0x6b4a30),leaf=std(currentWorld===1?0x2c8b55:currentWorld===2?0x16a6a6:0x2f6b3c,{flatShading:true,emissive:currentWorld===2?0x063b55:0x000000,emissiveIntensity:currentWorld===2?.45:0});
   const win=std(0xffe3a1,{emissive:0xffb84d,emissiveIntensity:.45});
   for(const x of [-4.6,4.6])box(world,.12,.04,220,white,x,0,-80);
   for(const x of [-6,6])box(world,2,.12,220,curb,x,-.04,-80);
