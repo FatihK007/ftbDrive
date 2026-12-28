@@ -348,7 +348,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
     }
     box(g,5,.18,10,sidewalk,side*13,-.01,0);
     // shop canopy and lit entrance threshold
-    box(g,5.2,.18,1.15,std(shops[idx][1].replace('#','0x')) ,side*13,3.18,4.85);
+    box(g,5.2,.18,1.15,std(parseInt(shops[idx][1].slice(1),16)) ,side*13,3.18,4.85);
     const awning=std(0x202b3c);
     box(g,5.1,.12,.5,awning,side*13,2.9,4.95);
     g.position.z=z;move(g);
