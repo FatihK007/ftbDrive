@@ -323,34 +323,46 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:t});
    };
    const shops=[
-    ['FTB MARKET','#23c9ff'],['COFFEE LAB','#e8a65b'],['CITY PHARMACY','#5bd39a'],
-    ['TECH STORE','#9c8cff'],['BURGER HOUSE','#ff765f'],['BOOK & MORE','#e7c66c'],
-    ['FASHION','#ed78bd'],['AUTO SERVICE','#63b8e8'],['BAKERY','#e6a45b'],['GAME ZONE','#a98cff'],
-    ['FLOWER SHOP','#e879b4'],['ELECTRO','#65d7d0']
+    ['ftbMarket','#23c9ff'],['ftb Teknoloji','#9c8cff'],['ftb Giyim','#ed78bd'],['ftb Kitap','#e7c66c'],
+    ['ftb Kahve','#e8a65b'],['ftb Eczane','#5bd39a'],['ftb Burger','#ff765f'],['ftb Elektronik','#65d7d0'],
+    ['ftb Fırın','#e6a45b'],['ftb Oyun','#a98cff'],['ftb Çiçek','#e879b4'],['ftb Oto','#63b8e8'],
+    ['ftb Spor','#70c7a4'],['ftb Mobilya','#c89b72'],['ftb Müzik','#bd8cff'],['ftb Kozmetik','#ef9fbd'],
+    ['ftb Petshop','#d6b56d'],['ftb Pastane','#f0b36c'],['ftb Telefon','#69b9f0'],['ftb Market Plus','#54d7c5'],
+    ['ftb Ayakkabı','#df8f70'],['ftb Takı','#e8d17c'],['ftb Sinema','#a58cf2'],['ftb Çocuk','#f08fa8'],
+    ['ftb Yapı','#9aa8b8'],['ftb Bahçe','#7dbb78'],['ftb Döner','#e58c54'],['ftb Kırtasiye','#76bde0'],
+    ['ftb Çanta','#d98eb7'],['ftb Fotoğraf','#8db6d8'],['ftb Tatlı','#e5a6b7'],['ftb Outlet','#8bd0c2'],
+    ['ftb Market 33','#66c4ed'],['ftb Moda 34','#e6a0c1']
    ];
    const frontPanel=(g,side,label,color)=>{
-    const face=new T.Group(),x=side<0?4.03:-4.03,rot=side<0?Math.PI/2:-Math.PI/2;
-    const pane=mesh(face,new T.PlaneGeometry(4.9,2.15),glass,x,2.15,0);pane.rotation.y=rot;
-    const door=mesh(face,new T.PlaneGeometry(.95,2.05),std(0x26394b),x,1.08,side<0?-.1:.1);door.rotation.y=rot;
-    const sign=mesh(face,new T.PlaneGeometry(5.1,.82),signTex(label,color),x,3.75,0);sign.rotation.y=rot;
-    box(face,.16,.16,5.3,std(0xdce5ec),x,3.25,0);
-    g.add(face);
+    const x=side<0?4.08:-4.08,rot=side<0?Math.PI/2:-Math.PI/2;
+    const panelMat=std(0x172838);
+    const pane=(z,w,h,y,mat)=>{
+     const p=mesh(g,new T.PlaneGeometry(w,h),mat,x,y,z);p.rotation.y=rot;return p;
+    };
+    // Two broad shop windows, a separate entrance door and a readable sign.
+    pane(0,5.1,2.45,2.05,glass);
+    pane(-1.72,1.05,2.05,1.05,std(0x24394a));
+    pane(1.72,1.05,2.05,1.05,std(0x24394a));
+    pane(-1.72,.82,1.72,1.03,std(0x31546a));
+    pane(1.72,.82,1.72,1.03,std(0x31546a));
+    pane(0,5.25,.82,3.65,signTex(label,color));
+    // Bright fascia and a shallow canopy facing the street.
+    box(g,.22,.16,5.45,std(parseInt(color.slice(1),16)),side*4.08,3.16,0);
+    box(g,1.05,.18,5.45,std(parseInt(color.slice(1),16)),side*4.55,2.92,0);
+    box(g,.08,2.05,.08,panelMat,side*4.12,1.08,-2.48);
+    box(g,.08,2.05,.08,panelMat,side*4.12,1.08,2.48);
    };
-   for(let i=0;i<12;i++)for(const side of [-1,1]){
-    const g=new T.Group(),z=12-i*17,idx=(i*2+(side>0?1:0))%shops.length;
+   for(let i=0;i<17;i++)for(const side of [-1,1]){
+    const g=new T.Group(),z=10-i*12.5,idx=i*2+(side>0?1:0);
     const base=std([0x34465d,0x46536a,0x51445f,0x3b5964][i%4]);
-    box(g,8,7,9,base,side*13,3.5,0);
-    box(g,8.3,.28,9.3,std(0x202a3b),side*13,7.05,0);
+    box(g,8,7,10,base,side*13,3.5,0);
+    box(g,8.3,.28,10.3,std(0x202a3b),side*13,7.05,0);
     frontPanel(g,side,shops[idx][0],shops[idx][1]);
     for(let floor=0;floor<2;floor++)for(let w=0;w<3;w++){
      const wx=side*13+(w-1)*2.25;
-     box(g,.08,1.15,.08,std(0x9cc9df,{emissive:0x274c65,emissiveIntensity:.25}),wx,5.2-floor*1.7,4.58);
+     box(g,.08,1.05,.08,std(0x9cc9df,{emissive:0x274c65,emissiveIntensity:.25}),wx,5.25-floor*1.65,4.9);
     }
     box(g,5,.18,10,sidewalk,side*13,-.01,0);
-    // shop canopy and lit entrance threshold
-    box(g,5.2,.18,1.15,std(parseInt(shops[idx][1].slice(1),16)) ,side*13,3.18,4.85);
-    const awning=std(0x202b3c);
-    box(g,5.1,.12,.5,awning,side*13,2.9,4.95);
     g.position.z=z;move(g);
    }
    // Parallel side streets connect to the main avenue at regular intersections.
