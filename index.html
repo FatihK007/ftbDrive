@@ -260,6 +260,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
   for(let i=0;i<24;i++)for(const x of [-1.6,1.6]){const g=new T.Group();box(g,.14,.03,2.2,white,0,0,0);g.position.set(x,0,12-i*6);move(g)}
   const colours=palette;
   for(let i=0;i<14;i++)for(const side of [-1,1]){
+   if(currentWorld===1&&side===1)continue;
    const z=8-i*10,h=3+((i*7+side+5)%6),g=new T.Group();
    box(g,4,h,5,std(colours[(i*2+side+5)%5]),side*11,h/2,0);
    box(g,4.3,.25,5.3,std(0x3b3f47),side*11,h+.1,0);
@@ -267,6 +268,44 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
    box(g,.25,1,.25,trunk,side*6.3,.5,4);
    mesh(g,new T.IcosahedronGeometry(.95,0),leaf,side*6.3,1.7,4);
    g.position.z=z;move(g);
+  }
+  if(currentWorld===1){
+   const sand=std(0xe7cf91),sea=std(0x087fa8,{roughness:.24,metalness:.18}),foam=std(0xc7f4ee,{emissive:0x2a8790,emissiveIntensity:.22});
+   box(world,25,.12,230,sand,18,-.12,-80);
+   box(world,95,.16,230,sea,78,-.13,-80);
+   box(world,.55,.035,230,foam,30.2,-.015,-80);
+   const palmTrunk=std(0x79502d),palmLeaf=std(0x23864e,{roughness:.8});
+   for(let i=0;i<15;i++){
+    const g=new T.Group(),z=12-i*13;
+    mesh(g,new T.CylinderGeometry(.16,.28,5.2,9),palmTrunk,0,2.6,0);
+    mesh(g,new T.SphereGeometry(.48,10,8),palmLeaf,0,5.2,0);
+    for(let a=0;a<7;a++){
+     const lm=mesh(g,new T.ConeGeometry(.18,3.1,7),palmLeaf,0,5.25,0);
+     lm.rotation.z=Math.PI/2.2;lm.rotation.y=a*Math.PI*2/7;
+     lm.position.x=Math.cos(a*Math.PI*2/7)*1.15;lm.position.z=Math.sin(a*Math.PI*2/7)*1.15;
+    }
+    g.position.set(10.5,0,z);move(g);
+   }
+   const waveMat=std(0x9be6e8,{transparent:true,opacity:.72,emissive:0x1d6878,emissiveIntensity:.25});
+   for(let i=0;i<10;i++){const wave=new T.Group();box(wave,5,.025,.16,waveMat,0,0,0);wave.position.set(34+i*2.2,-.015,8-i*20);move(wave)}
+  }else if(currentWorld===2){
+   const cyan=std(0x20dfff,{emissive:0x00bfff,emissiveIntensity:1.5,roughness:.3});
+   const pink=std(0xff39c8,{emissive:0xff00a8,emissiveIntensity:1.35,roughness:.3});
+   const lamp=std(0x9beeff,{emissive:0x54dfff,emissiveIntensity:2});
+   box(world,.12,.035,220,cyan,-4.45,.045,-80);box(world,.12,.035,220,pink,4.45,.045,-80);
+   for(let i=0;i<16;i++)for(const side of [-1,1]){
+    const z=10-i*12,g=new T.Group(),x=side*7.2;
+    mesh(g,new T.CylinderGeometry(.07,.11,5.8,8),std(0x30394c),x,2.9,0);
+    box(g,1.5,.1,.18,cyan,x-side*.65,5.65,0);box(g,.12,.12,.5,lamp,x-side*1.25,5.55,0);
+    box(g,.12,.07,1.2,side===1?pink:cyan,x-side*.55,1.2,0);
+    g.position.z=z;move(g);
+   }
+   for(let i=0;i<14;i++)for(const side of [-1,1]){
+    const z=8-i*10,g=new T.Group();
+    box(g,.12,.16,3.4,i%2?cyan:pink,side*8.96,2.1,0);
+    box(g,.08,.12,2.5,i%2?pink:cyan,side*8.9,3.2,0);
+    g.position.z=z;move(g);
+   }
   }
  }
  // Side profile extruded across the car width, with rounded edges. Front points to -z.
@@ -389,7 +428,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
  function update3D(dt){
   $('mapFallback').classList.toggle('moving',active&&speed>.5);
   if(!renderer3d||!scene3d)return;
-  const onMap=mapReady;
+  const onMap=mapReady&&currentWorld===0;
   world.visible=!onMap;
   $('gameScene').style.background=onMap?'none':'linear-gradient(#4b93d6,#bfe0ee 32%,#f6d9ae 45%,#5f8f4e 46%)';
   if(active){
