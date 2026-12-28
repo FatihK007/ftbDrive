@@ -323,15 +323,14 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
     const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:t});
    };
    const shops=[
-    ['ftbMarket','#23c9ff'],['ftb Teknoloji','#9c8cff'],['ftb Giyim','#ed78bd'],['ftb Kitap','#e7c66c'],
-    ['ftb Kahve','#e8a65b'],['ftb Eczane','#5bd39a'],['ftb Burger','#ff765f'],['ftb Elektronik','#65d7d0'],
-    ['ftb Fırın','#e6a45b'],['ftb Oyun','#a98cff'],['ftb Çiçek','#e879b4'],['ftb Oto','#63b8e8'],
-    ['ftb Spor','#70c7a4'],['ftb Mobilya','#c89b72'],['ftb Müzik','#bd8cff'],['ftb Kozmetik','#ef9fbd'],
-    ['ftb Petshop','#d6b56d'],['ftb Pastane','#f0b36c'],['ftb Telefon','#69b9f0'],['ftb Market Plus','#54d7c5'],
-    ['ftb Ayakkabı','#df8f70'],['ftb Takı','#e8d17c'],['ftb Sinema','#a58cf2'],['ftb Çocuk','#f08fa8'],
-    ['ftb Yapı','#9aa8b8'],['ftb Bahçe','#7dbb78'],['ftb Döner','#e58c54'],['ftb Kırtasiye','#76bde0'],
-    ['ftb Çanta','#d98eb7'],['ftb Fotoğraf','#8db6d8'],['ftb Tatlı','#e5a6b7'],['ftb Outlet','#8bd0c2'],
-    ['ftb Market 33','#66c4ed'],['ftb Moda 34','#e6a0c1']
+    ['ftbMarket','#23c9ff'],['ftb Teknoloji','#9c8cff'],['Moda Caddesi','#ed78bd'],['Kitap Dünyası','#e7c66c'],
+    ['Kahve Durağı','#e8a65b'],['Şifa Eczanesi','#5bd39a'],['Burger House','#ff765f'],['TeknoCenter','#65d7d0'],
+    ['Fırıncı Baba','#e6a45b'],['GameZone','#a98cff'],['Çiçek Bahçesi','#e879b4'],['OtoServis','#63b8e8'],
+    ['Sportiva','#70c7a4'],['Evidea Mobilya','#c89b72'],['Nota Müzik','#bd8cff'],['Luna Kozmetik','#ef9fbd'],
+    ['Pati Petshop','#d6b56d'],['Tatlı Rüyası','#f0b36c'],['Mobil İletişim','#69b9f0'],['Market Plus','#54d7c5'],
+    ['Adım Ayakkabı','#df8f70'],['Işıl Takı','#e8d17c'],['City Sinema','#a58cf2'],['Minik Dünya','#f08fa8'],
+    ['Yapı Market','#9aa8b8'],['Yeşil Bahçe','#7dbb78'],['Dönerci Usta','#e58c54'],['Renk Kırtasiye','#76bde0'],
+    ['Çanta Dünyası','#d98eb7'],['FotoLife','#8db6d8'],['Mola Tatlıcısı','#e5a6b7'],['Outlet Center','#8bd0c2']
    ];
    const frontPanel=(g,side,label,color)=>{
     const x=side<0?4.08:-4.08,rot=side<0?Math.PI/2:-Math.PI/2;
