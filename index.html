@@ -17,8 +17,8 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlig
 @keyframes roadFlow{from{background-position:0 0,0 0}to{background-position:0 190px,0 240px}}
 #driveHint{position:absolute;left:50%;top:72px;transform:translateX(-50%);z-index:7;background:#071525d9;border:1px solid #ffffff2a;border-radius:12px;padding:8px 12px;font-size:12px;color:#dce8f1;display:none;white-space:nowrap}
 #mapLabel{position:absolute;left:16px;top:16px;color:#39434a;background:#ffffffbb;padding:6px 10px;border-radius:9px;font-size:12px}
-#gameScene{position:absolute;z-index:2;inset:0;pointer-events:none;overflow:hidden}
-#threeCanvas{display:block;width:100%;height:100%;pointer-events:none;position:relative;z-index:2}
+#gameScene{position:absolute;z-index:2;inset:0;pointer-events:auto;overflow:hidden;touch-action:none}
+#threeCanvas{display:block;width:100%;height:100%;pointer-events:auto;position:relative;z-index:2;touch-action:none}
 
 #top{position:absolute;z-index:5;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
 .logo{background:#0c192beF;border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:20px;font-weight:950;pointer-events:auto}.logo span{color:var(--cyan)}
@@ -281,7 +281,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
   const move=o=>{world.add(o);movers.push(o)};
   for(let i=0;i<24;i++)for(const x of [-1.6,1.6]){const g=new T.Group();box(g,.14,.03,2.2,white,0,0,0);g.position.set(x,0,12-i*6);move(g)}
   const colours=palette;
-  for(let i=0;i<14;i++)for(const side of [-1,1]){
+  if(currentWorld!==2)for(let i=0;i<14;i++)for(const side of [-1,1]){
    if(currentWorld===1&&side===1)continue;
    const z=8-i*10,h=3+((i*7+side+5)%6),g=new T.Group();
    box(g,4,h,5,std(colours[(i*2+side+5)%5]),side*11,h/2,0);
@@ -367,17 +367,19 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
    // Parallel side streets connect to the main avenue at regular intersections.
    for(let i=0;i<7;i++){
     const z=5-i*29,g=new T.Group();
-    box(g,30,.13,7,asphalt,0,-.035,0);
+    // A real cross street meets the avenue; no decorative bars across the driving lane.
+    box(g,42,.13,8,asphalt,0,-.035,0);
     for(const side of [-1,1]){
-     box(g,30,.1,.65,sidewalk,0,.02,side*4.0);
-     for(let k=-12;k<=12;k+=3)box(g,1.4,.025,.12,white,k,.06,0);
+     box(g,42,.1,.75,sidewalk,0,.02,side*4.35);
+     box(g,20,.13,7,asphalt,side*15,-.035,-10);
+     box(g,20,.13,7,asphalt,side*15,-.035,10);
     }
     g.position.z=z;move(g);
    }
-   // Raised pedestrian crossings and traffic lights at the intersections.
+   // Traffic lights and restrained pedestrian crossings at selected junctions.
    for(const z of [-24,-82,-140]){
     const g=new T.Group();
-    for(let k=-5;k<=5;k++)box(g,1.1,.035,6,std(0xf0f3f7),k*1.35,.09,0);
+    for(let k=-4;k<=4;k++)box(g,.72,.025,3.8,std(0xf0f3f7),k*1.55,.07,0);
     for(const side of [-1,1]){
      mesh(g,new T.CylinderGeometry(.09,.12,4.8,8),std(0x28313d),side*9,2.4,0);
      box(g,.45,1.1,.4,std(0x151d2b),side*9,4.6,0);
