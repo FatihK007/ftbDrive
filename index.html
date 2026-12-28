@@ -210,7 +210,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
  owned=catalog.map(v=>v.id);
  let selected=get('ftbd-selected','corolla');if(selected==='city')selected='corolla';
  let coins=Number(get('ftbd-coins','0'))||0,seconds=Number(get('ftbd-seconds','0'))||0;
- let selectedMode=get('ftbd-mode','mobile'),speed=0,steering=0,gas=0,brake=0,active=false,map=null,satellite=true;
+ let selectedMode=get('ftbd-mode','mobile'),speed=0,steering=0,gas=0,brake=0,active=false,map=null,satellite=false;
 
  const $=id=>document.getElementById(id);
  // Real 3D scene: perspective camera, mesh-built cars, wheels, windows and city blocks.
