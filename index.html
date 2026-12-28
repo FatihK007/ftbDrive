@@ -135,7 +135,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
 <div class="homeTools"><h3>🚗 Sürüş araçları <small style="font-weight:500;opacity:.75">(Korna, ses, gece ve diğerleri burada)</small></h3><div class="homeToolsGrid">
   <button class="uiBtn" id="tCam">🎥 Takip</button><button class="uiBtn" id="tRnd">🎲 Rastgele konum</button><button class="uiBtn" id="tRoad">🛣️ Yola yapış: açık</button><button class="uiBtn" id="tNight">🌙 Gece</button><button class="uiBtn" id="tSound">🔇 Ses</button><button class="uiBtn" id="tHorn">📯 Korna</button><button class="uiBtn" id="tAsphalt">Çizim zemin: açık</button><button class="uiBtn" id="tSign">➕ Tabela ekle</button><button class="uiBtn" id="tFake">Temsili: kapalı</button>
  </div></div>
-<div id="side"><button class="uiBtn" onclick="FTB.toggleMap()">Uydu / Harita</button><button class="uiBtn" onclick="FTB.locate()">⌖ Konumum</button><select class="uiBtn" id="city" aria-label="Şehir seç"><option value="">Şehir seç</option><option value="30.4000,40.7766">Sakarya</option></select><button class="uiBtn" onclick="FTB.openMenu()">☰ Menü</button></div>
+<div id="side"><button class="uiBtn" id="mapToggle" onclick="FTB.toggleMap()">Uydu / Harita</button><button class="uiBtn" id="locateBtn" onclick="FTB.locate()">⌖ Konumum</button><select class="uiBtn" id="city" aria-label="Şehir seç"><option value="">Şehir seç</option><option value="30.4000,40.7766">Sakarya</option><option value="30.3676,40.7569">Serdivan</option><option value="30.4142,40.7737">Kent Park</option><option value="30.2600,40.6917">Sapanca Gölü</option><option value="30.3960,40.7730">Çark Caddesi</option><option value="30.3910,40.7660">Ormanpark</option></select><select class="uiBtn" id="worldLocation" aria-label="Dünya konumu" style="display:none"><option value="">Uğrak noktası seç</option></select><button class="uiBtn" onclick="FTB.openMenu()">☰ Menü</button></div>
 <div id="search"><input id="q" type="search" enterkeyhint="search" placeholder="Konum ara: Sakarya Kemalpaşa Mahallesi"><button class="uiBtn" id="qBtn">Ara</button><div id="results"></div></div>
 <div id="slope"></div><div id="street"></div><div id="mini"><div id="miniTiles"></div><i>▲</i><small>© Esri</small></div><div id="wheel"></div>
 <div id="bottom"><div id="help">WASD / yön tuşlarıyla sür<br>Mobilde gaz, fren ve direksiyon</div>
@@ -307,6 +307,48 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
     g.position.z=z;move(g);
    }
   }
+  // Intersections, side streets, hills and visible landmarks make each world explorable.
+  const junctionMat=std(currentWorld===2?0x22283a:0x303740);
+  const lineMat=std(currentWorld===2?0xff39c8:0xf4f1e4,{emissive:currentWorld===2?0xff00a8:0x000000,emissiveIntensity:currentWorld===2?1.2:0});
+  for(const z of [-24,-62,-101,-139]){
+   const cross=new T.Group();
+   box(cross,34,.13,8,junctionMat,0,-.015,0);
+   for(let x=-15;x<=15;x+=3)box(cross,1.2,.025,.16,lineMat,x,.07,0);
+   box(cross,2.2,.05,8,std(0xb9bec4),-6,.07,0);
+   box(cross,2.2,.05,8,std(0xb9bec4),6,.07,0);
+   cross.position.z=z;move(cross);
+   // Side-road continuation and street corner lights.
+   for(const side of [-1,1]){
+    const branch=new T.Group();
+    box(branch,7,.12,24,junctionMat,side*18,0,0);
+    for(let k=0;k<4;k++)box(branch,.16,.025,1.1,lineMat,side*18,.075,-8+k*5);
+    branch.position.z=z-10;move(branch);
+   }
+  }
+  const rampMat=std(currentWorld===2?0x252a3a:0x3b4149);
+  for(const z of [-43,-88,-126]){
+   const ramp=new T.Group();
+   const up=box(ramp,9,.22,18,rampMat,0,.85,0);up.rotation.x=-.12;
+   const down=box(ramp,9,.22,18,rampMat,0,.85,-17);down.rotation.x=.12;
+   for(const side of [-1,1]){
+    box(ramp,.18,.35,36,lineMat,side*4.35,1.05,-8);
+   }
+   ramp.position.z=z;move(ramp);
+  }
+  // Six named destinations per custom world; each is marked along the route.
+  const destinations=currentWorld===1?
+   ['Palm Beach','Marina','Lighthouse Point','Seaside Market','Coral Bay','Sunset Pier']:
+   ['Neon Plaza','Cyber Mall','Skyline Bridge','Arcade District','Night Market','Tower Square'];
+  const signMat=std(currentWorld===2?0x17243a:0x285344,{emissive:currentWorld===2?0x071a3a:0x000000});
+  destinations.forEach((name,i)=>{
+   const z=-8-i*23,side=i%2?1:-1,g=new T.Group();
+   mesh(g,new T.CylinderGeometry(.09,.12,3.2,8),std(0x606b75),side*7,1.6,0);
+   box(g,3.8,.9,.12,signMat,side*7,3.1,0);
+   box(g,.08,.55,.035,lineMat,side*7,3.1,.08);
+   const marker=mesh(g,new T.CylinderGeometry(.32,.32,.08,20),lineMat,0,.12,0);
+   marker.position.x=side*7;
+   g.position.z=z;move(g);
+  });
  }
  // Side profile extruded across the car width, with rounded edges. Front points to -z.
  function profile(parent,pts,width,mat){
@@ -480,6 +522,15 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
   const mapEl=$('map');
   if(mapEl)mapEl.style.display=currentWorld===0?'block':'none';
   if($('mapLabel'))$('mapLabel').style.display=currentWorld===0?'':'none';
+  for(const id of ['mapToggle','locateBtn','city'])if($(id))$(id).style.display=currentWorld===0?'':'none';
+  const wl=$('worldLocation');
+  if(wl){
+   wl.style.display=currentWorld===0?'none':'';
+   const stops=currentWorld===1?['Palm Beach','Marina','Lighthouse Point','Seaside Market','Coral Bay','Sunset Pier']:['Neon Plaza','Cyber Mall','Skyline Bridge','Arcade District','Night Market','Tower Square'];
+   wl.innerHTML='<option value="">Uğrak noktası seç</option>'+stops.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+  }
+  if($('mini'))$('mini').style.display=currentWorld===0?'':'none';
+  if($('street'))$('street').style.display=currentWorld===0?'':'none';
   const names=['Sakarya','FTB Sahil Dünyası','FTB Neon Şehir'];
   const hud=document.querySelector('#top .hud');
   if(hud){const mod=hud.querySelectorAll('div')[2];if(mod)mod.innerHTML='DÜNYA<b>'+names[currentWorld]+'</b>';}
@@ -569,6 +620,13 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
   },manual,{enableHighAccuracy:true,timeout:8000});
  }
 
+$('worldLocation').onchange=e=>{
+ const idx=Number(e.target.value);if(!e.target.value||currentWorld===0||!movers.length)return;
+ const shift=idx*23;
+ for(const o of movers)o.position.z+=shift;
+ e.target.value='';
+ label('Konum: '+(currentWorld===1?['Palm Beach','Marina','Lighthouse Point','Seaside Market','Coral Bay','Sunset Pier'][idx]:['Neon Plaza','Cyber Mall','Skyline Bridge','Arcade District','Night Market','Tower Square'][idx]));
+};
 $('city').onchange=e=>{if(!e.target.value)return;[currentLng,currentLat]=e.target.value.split(',').map(Number);if(map)map.jumpTo({center:[currentLng,currentLat],zoom:17.5,pitch:60});label(e.target.selectedOptions[0].text);e.target.value='';e.target.blur()};
 async function findPlace(){
   const q=$('q').value.trim(),out=$('results');if(!q)return;out.textContent='Aranıyor…';
@@ -1152,6 +1210,7 @@ async function findPlace(){
  let miniKey='',miniT=0;
  function mini(dt){
   miniT+=dt;if(miniT<.12)return;miniT=0;
+  if(currentWorld!==0){$('mini').style.display='none';$('street').style.display='none';return}else{$('street').style.display='';}
   const n=2**17,x=(currentLng+180)/360*n,r=currentLat*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n,tx=Math.floor(x),ty=Math.floor(y),box=$('miniTiles'),key=tx+','+ty;
   if(key!==miniKey){miniKey=key;box.textContent='';for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const im=new Image();im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/17/'+(ty+j)+'/'+(tx+i);im.style.left=i*256+'px';im.style.top=j*256+'px';box.appendChild(im)}}
   const ox=(x-tx)*256,oy=(y-ty)*256;box.style.transformOrigin=ox+'px '+oy+'px';box.style.transform='translate('+(-ox)+'px,'+(-oy)+'px) rotate('+(-worldHeading)+'deg)';
