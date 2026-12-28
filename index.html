@@ -407,16 +407,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
     branch.position.z=z-10;move(branch);
    }
   }
-  const rampMat=std(currentWorld===2?0x252a3a:0x3b4149);
-  for(const z of [-43,-88,-126]){
-   const ramp=new T.Group();
-   const up=box(ramp,9,.22,18,rampMat,0,.85,0);up.rotation.x=-.12;
-   const down=box(ramp,9,.22,18,rampMat,0,.85,-17);down.rotation.x=.12;
-   for(const side of [-1,1]){
-    box(ramp,.18,.35,36,lineMat,side*4.35,1.05,-8);
-   }
-   ramp.position.z=z;move(ramp);
-  }
+  // Removed abrupt speed-bump ramps; keep the road surface smooth.
   // Six named destinations per custom world; each is marked along the route.
   const destinations=currentWorld===1?
    ['Palm Beach','Marina','Lighthouse Point','Seaside Market','Coral Bay','Sunset Pier']:
