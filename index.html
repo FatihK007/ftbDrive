@@ -994,7 +994,7 @@ async function findPlace(){
   return sakaryaShopLoading;
  }
  async function loadTown(){
-  if(!LOCAL||!map||!mapReady||!townScene||busy||Date.now()<nextTry||map.getZoom()<14.5)return;
+  if(!LOCAL||currentWorld!==0||!map||!mapReady||!townScene||busy||Date.now()<nextTry||map.getZoom()<14.5)return;
   // Stream only the 140 m cell in front of the car. The previous cell is disposed
   // when the next one is ready, so distant city geometry never accumulates.
   const heading=(worldHeading+(typeof look!=='undefined'?look.yaw:0))*Math.PI/180;
