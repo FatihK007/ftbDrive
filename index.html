@@ -999,8 +999,8 @@ async function findPlace(){
   });
  }
  async function loadTown(){
-  if(!LOCAL||currentWorld!==0||!map||!mapReady||!townScene||Date.now()<nextTry||map.getZoom()<14.5){
-   if((currentWorld!==0||!LOCAL)&&townRequest)townRequest.abort();
+  if(!LOCAL||!map||!mapReady||!townScene||Date.now()<nextTry||map.getZoom()<14.5){
+   if(!LOCAL&&townRequest)townRequest.abort();
    return;
   }
   const chunk=currentViewChunk(),key=chunk.key,o=chunk.center;
@@ -1075,8 +1075,15 @@ async function findPlace(){
    }
   }
  }
+ window.ftbEnsureTownLayer=function(){
+  try{
+   if(!map||!mapReady||!window.THREE)return;
+   if(!map.getLayer('town'))addTownLayer();
+   if(townScene){nextTry=0;loadTown()}
+  }catch(e){label('3D katman hatası: '+String(e&&e.message||e).slice(0,90))}
+ };
  setInterval(loadTown,500);
- addEventListener('online',()=>{nextTry=0;loadTown()});
+ addEventListener('online',()=>{nextTry=0;if(window.ftbEnsureTownLayer)window.ftbEnsureTownLayer();else loadTown()});
  // ---- extras: cameras, road assist, slopes, random spot, night, sound
  let g3d=null,townRoads=null,reverse=false,roadOn=true,camMode=3,camKey='',needSnap=true,lastPos=null,slope=0,sampleT=0,audio=null,engine=null,amp=null;
  const CAMS=[{n:'Sokak',p:79,z:21.7,y:3.1},{n:'Kokpit',p:83,z:22.4,y:3,f:9},{n:'Kuş bakışı',p:35,z:17,y:7},{n:'Takip',p:73,z:21.2,y:4}];
@@ -1402,7 +1409,7 @@ document.addEventListener('click',function(ev){
  };
 })();
 </script>
-<script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onload="ftb3D()"></script>
+<script async src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onload="ftb3D();if(window.ftbEnsureTownLayer)window.ftbEnsureTownLayer()"></script>
 <script>
 (function load(list){
  const el=document.getElementById('mapLabel');
