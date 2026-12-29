@@ -208,7 +208,7 @@ body,#bottom,#tools,canvas{-webkit-user-select:none;user-select:none;-webkit-tou
  for(const v of catalog){v.price=0;if(!owned.includes(v.id))owned.push(v.id)}
  let selected=get('ftbd-selected','corolla');if(selected==='city')selected='corolla';
  let coins=Number(get('ftbd-coins','0'))||0,seconds=Number(get('ftbd-seconds','0'))||0;
- let selectedMode=get('ftbd-mode','mobile'),speed=0,steering=0,gas=0,brake=0,active=false,map=null,satellite=true;
+ let selectedMode=get('ftbd-mode','mobile'),speed=0,steering=0,gas=0,brake=0,active=false,map=null,satellite=false;
 
  const $=id=>document.getElementById(id);
  // Real 3D scene: perspective camera, mesh-built cars, wheels, windows and city blocks.
@@ -1330,8 +1330,8 @@ document.addEventListener('click',function(ev){
  let revWait=0;
  function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;gamepad();if(active){if(brake&&!gas&&speed<.5)revWait+=dt;else revWait=0;
   if(revWait>.25)reverse=true;if(gas&&reverse&&speed<.5)reverse=false;
-  const go=reverse?brake:gas,stop=reverse?gas:brake,top=reverse?25:((catalog.find(c=>c.id===selected)||{}).max||({scooter:25,bus:90,motor:220}[(catalog.find(c=>c.id===selected)||{}).type])||220);
-  if(go)speed=Math.min(speed+(reverse?8:14)*dt,top);else if(stop)speed=Math.max(0,speed-85*dt);else speed=Math.max(0,speed-2.2*dt);
+  const go=reverse?brake:gas,stop=reverse?gas:brake,top=reverse?25:((catalog.find(c=>c.id===selected)||{}).max||({scooter:35,bus:110,motor:240}[(catalog.find(c=>c.id===selected)||{}).type])||260);
+  if(go)speed=Math.min(speed+(reverse?10:28)*dt,top);else if(stop)speed=Math.max(0,speed-85*dt);else speed=Math.max(0,speed-2.2*dt);
   const gear=$('vehicleName').closest('div').parentElement.querySelectorAll('b,strong');gear.forEach(e=>{if(e.textContent==='D'||e.textContent==='R')e.textContent=reverse?'R':'D'});
   $('speed').textContent=Math.round(speed);$('distance').textContent=distanceMeters<1000?Math.round(distanceMeters)+' m':(distanceMeters/1000).toFixed(2)+' km';coinTimer+=dt;if(coinTimer>=60){let m=Math.floor(coinTimer/60);coinTimer-=m*60;coins+=m*60;seconds+=m*60;persist()} }update3D(dt);requestAnimationFrame(loop)}
  setMode(selectedMode);
