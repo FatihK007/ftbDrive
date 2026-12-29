@@ -1343,7 +1343,7 @@ document.addEventListener('click',function(ev){
  window.initFtbMap=function(){
   try{
    const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css';document.head.appendChild(css);
-   map=new maplibregl.Map({container:'map',center:[currentLng,currentLat],zoom:17.5,pitch:62,maxPitch:85,interactive:false,fadeDuration:0,pixelRatio:Math.min(devicePixelRatio||1,1.5),maxTileCacheSize:200,refreshExpiredTiles:false,minZoom:1,maxZoom:24,style:styleFor(satellite)});
+   map=new maplibregl.Map({container:'map',center:[currentLng,currentLat],zoom:17.5,pitch:62,maxPitch:85,interactive:false,fadeDuration:0,pixelRatio:Math.min(devicePixelRatio||1,1.5),maxTileCacheSize:64,refreshExpiredTiles:false,minZoom:1,maxZoom:24,style:styleFor(satellite)});
    
    setTimeout(()=>{
     let n=0;try{n=map.queryRenderedFeatures().length}catch(e){}
